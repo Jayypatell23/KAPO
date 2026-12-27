@@ -58,8 +58,8 @@ function HeroScene() {
 
   return (
     <>
-      <SkyEnvironment daylightMode="noon" cloudCount={0} windSpeed={6} shadows={false} />
-      <AhmedabadCity detailLevel={0.65} />
+      <SkyEnvironment daylightMode="golden" cloudCount={0} windSpeed={6} shadows={false} />
+      <AhmedabadCity detailLevel={0.75} />
       {HERO_KITES.map((k, i) => (
         <AnimatedHeroKite key={i} kite={k} />
       ))}

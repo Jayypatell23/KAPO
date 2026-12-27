@@ -80,7 +80,7 @@ export function LandingClient() {
   return (
     <div className="min-h-screen bg-navy-deep text-white">
       {/* HERO SECTION WITH LIVE 3D AHMEDABAD SKY */}
-      <section className="relative flex min-h-[100dvh] flex-col overflow-hidden bg-gradient-to-b from-[#0E4C9A] via-[#3FA3E6] to-[#F6DEC2]">
+      <section className="relative flex min-h-[100dvh] flex-col overflow-hidden bg-gradient-to-r from-[#C4CDD4] via-[#DCCBC0] to-[#F6BE84]">
         <HeroCanvas />
         {/* Subtle readability scrim */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-navy-deep/55 via-navy-deep/20 to-navy-deep/90" />

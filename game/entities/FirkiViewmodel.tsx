@@ -62,23 +62,23 @@ export function FirkiViewmodel({
     const targetPull = pulling ? 1 : releasing ? -0.6 : 0;
     pullAnim.current = THREE.MathUtils.lerp(pullAnim.current, targetPull, dt * 10);
 
-    // Subtle natural handheld breathing + pull tug
+    // Subtle natural handheld breathing + pull tug, tucked lower so the sunset sky fills the frame
     if (leftHandRef.current) {
       leftHandRef.current.position.set(
-        -0.56 + Math.sin(t * 1.4) * 0.01,
-        -0.36 + Math.cos(t * 1.9) * 0.012 - pullAnim.current * 0.025,
-        -0.92
+        -0.64 + Math.sin(t * 1.4) * 0.008,
+        -0.46 + Math.cos(t * 1.9) * 0.01 - pullAnim.current * 0.02,
+        -0.98
       );
     }
 
     if (rightHandRef.current) {
-      const vib = tension > 0.72 ? Math.sin(t * 48) * 0.006 : 0;
+      const vib = tension > 0.72 ? Math.sin(t * 48) * 0.005 : 0;
       rightHandRef.current.position.set(
-        0.46 + pullAnim.current * 0.06 + vib,
-        -0.14 - pullAnim.current * 0.1 + Math.sin(t * 1.7) * 0.012,
-        -0.88 + pullAnim.current * 0.16
+        0.56 + pullAnim.current * 0.05 + vib,
+        -0.3 - pullAnim.current * 0.09 + Math.sin(t * 1.7) * 0.01,
+        -0.96 + pullAnim.current * 0.14
       );
-      rightHandRef.current.rotation.z = 0.25 + pullAnim.current * 0.22;
+      rightHandRef.current.rotation.z = 0.25 + pullAnim.current * 0.2;
     }
   });
 
