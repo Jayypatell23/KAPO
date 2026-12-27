@@ -25,7 +25,7 @@ const HERO_KITES: HeroKiteDef[] = [
   },
   {
     designId: "fighter",
-    colors: { primary: "#EF233C", secondary: "#FFFDF7", accent: "#0B1D3A", tail: "#FFC933" },
+    colors: { primary: "#E8DE38", secondary: "#F062A2", accent: "#6B2FB3", tail: "#6B2FB3" },
     pattern: "stripe",
     base: [10, 34, 8],
     phase: 1.8,
@@ -58,8 +58,8 @@ function HeroScene() {
 
   return (
     <>
-      <SkyEnvironment daylightMode="golden" cloudCount={10} windSpeed={6} shadows={false} />
-      <AhmedabadCity detailLevel={0.45} />
+      <SkyEnvironment daylightMode="noon" cloudCount={0} windSpeed={6} shadows={false} />
+      <AhmedabadCity detailLevel={0.65} />
       {HERO_KITES.map((k, i) => (
         <AnimatedHeroKite key={i} kite={k} />
       ))}

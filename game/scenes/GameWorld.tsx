@@ -19,6 +19,7 @@ import {
   WindParticles,
   type FragmentBurst,
 } from "@/game/effects/CuttingEffects";
+import { FirkiViewmodel } from "@/game/entities/FirkiViewmodel";
 import { KiteMesh } from "@/game/entities/KiteMesh";
 import {
   evaluateStringDuel,
@@ -150,6 +151,8 @@ export function GameWorld({
   const selfPosRef = useRef<Vec3>({ ...selfStateRef.current.position });
   const nearestOppPosRef = useRef<Vec3 | null>(null);
   const isPullingRef = useRef(false);
+  const isReleasingRef = useRef(false);
+  const stringTensionRef = useRef(0.35);
   const shakeRef = useRef(0);
   const windRef = useRef<WindState>(createInitialWind(WIND_PRESETS[windStrength] ?? 9.2));
   const engagementTrackerRef = useRef<Map<string, EngagementRecord>>(new Map());
@@ -308,6 +311,8 @@ export function GameWorld({
       );
       selfPosRef.current = { ...selfStateRef.current.position };
       isPullingRef.current = selfStateRef.current.isPulling;
+      isReleasingRef.current = selfStateRef.current.isReleasing;
+      stringTensionRef.current = selfStateRef.current.stringTension;
     }
 
     // 3. Broadcast local kite transform (throttled inside realtimeService at 15 Hz)
@@ -709,6 +714,14 @@ export function GameWorld({
         freeCamera={freeCamera}
         sensitivity={settings.cameraSensitivity}
         isMobile={isMobile}
+      />
+
+      {/* First-person hands holding orange-rimmed charkhi/firki & red kalava wrist thread */}
+      <FirkiViewmodel
+        active={!freeCamera}
+        isPullingRef={isPullingRef}
+        isReleasingRef={isReleasingRef}
+        stringTensionRef={stringTensionRef}
       />
     </>
   );

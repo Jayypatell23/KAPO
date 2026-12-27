@@ -116,6 +116,10 @@ export const KITE_PATTERN_OPTIONS: Array<{ id: KitePatternId; label: string }> =
 
 export const KITE_COLOR_SWATCHES: Array<{ name: string; colors: KiteColors }> = [
   {
+    name: "Matka Classic",
+    colors: { primary: "#E8DE38", secondary: "#F062A2", accent: "#6B2FB3", tail: "#6B2FB3" },
+  },
+  {
     name: "Saffron Sun",
     colors: { primary: "#FF6B1A", secondary: "#FFC933", accent: "#0B1D3A", tail: "#FF6B1A" },
   },

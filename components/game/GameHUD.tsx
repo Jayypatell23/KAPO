@@ -243,8 +243,8 @@ export function GameHUD({
                     ? "border-marigold-brand bg-saffron-brand/40 text-white"
                     : "border-white/20 bg-navy-deep/65 text-white hover:bg-navy-deep/85"
                 }`}
-                aria-label="Toggle camera mode"
-                title="Toggle Camera (C)"
+                aria-label="Toggle Rooftop POV or Chase Camera"
+                title="Switch Rooftop POV / Chase Cam (C)"
               >
                 <Camera className="h-4 w-4" />
               </button>

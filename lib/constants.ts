@@ -81,7 +81,7 @@ export const DEFAULT_PLAYER_SETTINGS: PlayerSettings = {
   joystickPosition: "floating",
   showFps: false,
   performanceMode: false,
-  daylightMode: "golden",
+  daylightMode: "noon",
 };
 
 /** 8 evenly arranged Ahmedabad rooftop anchor positions around the fighting courtyard */

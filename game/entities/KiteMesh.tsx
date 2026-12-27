@@ -6,6 +6,7 @@ import { useFrame } from "@react-three/fiber";
 import { Html, Line } from "@react-three/drei";
 import { KITE_DESIGNS } from "@/lib/kites";
 import { sampleStringCurve } from "@/game/physics/kitePhysics";
+import { getPaperCrinkleBumpTexture } from "@/game/textures/proceduralPbr";
 import type { KiteColors, KiteDesignId, KitePatternId, Vec3 } from "@/types/game";
 import {
   getPatangCrossBowGeometry,
@@ -30,11 +31,11 @@ interface KiteMeshProps {
 }
 
 /**
- * Reusable realistic 3D Indian Patang mesh:
- * - Curved diamond kagaj sail with custom pattern texture
- * - Central bamboo spine (thadda) & curved bow spar (kamman)
- * - Triangular tail (puchhdi) / butterfly ribbons animating in wind
- * - Sagging manjha string curve from player rooftop anchor
+ * Realistic 3D Indian Patang:
+ * - Crinkled translucent-feeling kagaj paper sail with bumpMap & paste patches
+ * - Matte bamboo spine (thadda) & curved bow spar (kamman)
+ * - Two-point knotted bridle (kanna) attaching taut black/charcoal manjha string
+ * - Triangular tail (poonch) fluttering naturally with the breeze
  */
 export function KiteMesh({
   designId,
@@ -58,11 +59,11 @@ export function KiteMesh({
   const sailGeometry = useMemo(() => getPatangSailGeometry(), []);
   const bowGeometry = useMemo(() => getPatangCrossBowGeometry(), []);
   const texture = useMemo(() => getPatangTexture(pattern, colors), [pattern, colors]);
+  const crinkleBump = useMemo(() => getPaperCrinkleBumpTexture(), []);
 
-  // Keep string line updated efficiently
   const stringPoints = useMemo(() => {
     if (isCut || !showString) return null;
-    return sampleStringCurve(anchor, position, stringTension, 10).map(
+    return sampleStringCurve(anchor, position, stringTension, 12).map(
       (p) => [p.x, p.y, p.z] as [number, number, number]
     );
   }, [anchor, position, stringTension, isCut, showString]);
@@ -71,7 +72,7 @@ export function KiteMesh({
     const t = clock.getElapsedTime();
     if (groupRef.current) {
       groupRef.current.position.set(position.x, position.y, position.z);
-      const subtleFlutter = isCut ? 0 : Math.sin(t * 7 + flutterPhase) * 0.045;
+      const subtleFlutter = isCut ? 0 : Math.sin(t * 7.2 + flutterPhase) * 0.04;
       groupRef.current.rotation.set(
         rotation.x + subtleFlutter * 0.5,
         rotation.y,
@@ -84,114 +85,123 @@ export function KiteMesh({
     }
   });
 
+  // Authentic glossy black / dark charcoal manjha against the bright sky, turning crimson when locked in duel
   const stringColor = isHighlighted
-    ? "#FF4D4F"
-    : stringTension > 0.72
-    ? "#FFDD66"
+    ? "#E63946"
+    : stringTension > 0.78
+    ? "#0F172A"
     : isSelf
-    ? "#FFFDF7"
-    : "#DCE7F2";
+    ? "#1E293B"
+    : "#334155";
 
   return (
     <group>
-      {/* Manjha string connecting rooftop anchor to kite */}
       {stringPoints && (
         <Line
           points={stringPoints}
           color={stringColor}
-          lineWidth={isHighlighted ? 3.2 : isSelf ? 2.1 : 1.45}
+          lineWidth={isHighlighted ? 2.8 : isSelf ? 1.55 : 1.15}
           transparent
-          opacity={isHighlighted ? 0.98 : stringTension > 0.68 ? 0.92 : 0.74}
+          opacity={isHighlighted ? 0.96 : isSelf ? 0.8 : 0.62}
         />
       )}
 
-      {/* Kite body */}
       <group
         ref={groupRef}
         position={[position.x, position.y, position.z]}
         rotation={[rotation.x, rotation.y, rotation.z]}
-        scale={[design.widthScale * 1.15, design.heightScale * 1.15, 1.15]}
+        scale={[design.widthScale * 1.18, design.heightScale * 1.18, 1.18]}
       >
-        {/* Diamond paper sail */}
         <mesh geometry={sailGeometry} castShadow>
           <meshStandardMaterial
             map={texture}
-            roughness={0.55}
-            metalness={designId === "premium" ? 0.22 : 0.02}
+            bumpMap={crinkleBump}
+            bumpScale={0.035}
+            roughness={0.68}
+            metalness={designId === "premium" ? 0.12 : 0.0}
+            emissive={colors.primary}
+            emissiveIntensity={0.08}
             side={THREE.DoubleSide}
           />
         </mesh>
 
-        {/* Central wooden spine (thadda) */}
-        <mesh position={[0, 0, 0.09]}>
-          <cylinderGeometry args={[0.022, 0.02, 2.52, 5]} />
-          <meshStandardMaterial color="#8B5A2B" roughness={0.85} />
+        <mesh position={[0, 0, 0.095]}>
+          <cylinderGeometry args={[0.02, 0.018, 2.52, 6]} />
+          <meshStandardMaterial color="#8E683C" roughness={0.88} />
         </mesh>
 
-        {/* Curved bamboo cross-spar (kamman) */}
         <mesh geometry={bowGeometry}>
-          <meshStandardMaterial color="#8B5A2B" roughness={0.85} />
+          <meshStandardMaterial color="#8E683C" roughness={0.88} />
         </mesh>
 
-        {/* Decorative bottom triangular fringe */}
-        <group ref={tailRef} position={[0, -1.25, -0.05]}>
+        {/* Authentic two-point knotted bridle (kanna) */}
+        {!isCut && (
+          <Line
+            points={[
+              [0, 0.56, 0.14],
+              [0, 0.08, 0.72],
+              [0, -0.58, 0.08],
+            ]}
+            color="#1E293B"
+            lineWidth={1.1}
+            transparent
+            opacity={0.75}
+          />
+        )}
+
+        <group ref={tailRef} position={[0, -1.26, -0.05]}>
           <mesh position={[0, -0.25, 0]}>
-            <coneGeometry args={[0.24, 0.52, 3]} />
-            <meshStandardMaterial color={colors.tail} roughness={0.6} side={THREE.DoubleSide} />
+            <coneGeometry args={[0.25, 0.54, 3]} />
+            <meshStandardMaterial
+              color={colors.tail}
+              bumpMap={crinkleBump}
+              bumpScale={0.02}
+              roughness={0.72}
+              side={THREE.DoubleSide}
+            />
           </mesh>
 
-          {/* Flowing ribbon tail(s) */}
-          <mesh position={[0, -0.95, 0]}>
-            <planeGeometry args={[0.14, design.tailLength * 0.52]} />
-            <meshStandardMaterial color={colors.tail} side={THREE.DoubleSide} roughness={0.7} />
+          <mesh position={[0, -0.88, 0]}>
+            <planeGeometry args={[0.13, design.tailLength * 0.45]} />
+            <meshStandardMaterial color={colors.tail} side={THREE.DoubleSide} roughness={0.75} />
           </mesh>
 
           {design.tailCount >= 2 && (
             <>
-              <mesh position={[-0.36, -0.82, 0]} rotation={[0, 0, 0.28]}>
-                <planeGeometry args={[0.11, design.tailLength * 0.42]} />
+              <mesh position={[-0.34, -0.78, 0]} rotation={[0, 0, 0.28]}>
+                <planeGeometry args={[0.1, design.tailLength * 0.36]} />
                 <meshStandardMaterial
                   color={colors.secondary}
                   side={THREE.DoubleSide}
-                  roughness={0.7}
+                  roughness={0.75}
                 />
               </mesh>
-              <mesh position={[0.36, -0.82, 0]} rotation={[0, 0, -0.28]}>
-                <planeGeometry args={[0.11, design.tailLength * 0.42]} />
+              <mesh position={[0.34, -0.78, 0]} rotation={[0, 0, -0.28]}>
+                <planeGeometry args={[0.1, design.tailLength * 0.36]} />
                 <meshStandardMaterial
                   color={colors.secondary}
                   side={THREE.DoubleSide}
-                  roughness={0.7}
+                  roughness={0.75}
                 />
               </mesh>
             </>
           )}
         </group>
 
-        {/* Subtle glowing halo for own kite during high tension / pull */}
-        {isSelf && stringTension > 0.78 && !isCut && (
-          <mesh position={[0, 0.1, 0.02]}>
-            <ringGeometry args={[1.38, 1.48, 24]} />
-            <meshBasicMaterial color="#FFC933" transparent opacity={0.5} side={THREE.DoubleSide} />
-          </mesh>
-        )}
-
-        {/* Target-in-range ring on nearby rivals for clear 3D depth perception */}
         {isHighlighted && !isSelf && !isCut && (
           <mesh position={[0, 0.1, 0.04]}>
-            <ringGeometry args={[1.65, 1.9, 24]} />
-            <meshBasicMaterial color="#FF6B1A" transparent opacity={0.82} side={THREE.DoubleSide} />
+            <ringGeometry args={[1.65, 1.85, 24]} />
+            <meshBasicMaterial color="#E63946" transparent opacity={0.85} side={THREE.DoubleSide} />
           </mesh>
         )}
 
-        {/* Lightweight player name badge for remote kites */}
         {label && !isSelf && (
-          <Html position={[0, 1.85, 0]} center distanceFactor={36}>
+          <Html position={[0, 1.9, 0]} center distanceFactor={38}>
             <div
               className={`pointer-events-none whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-md backdrop-blur-sm ${
                 isHighlighted
-                  ? "border-marigold-brand bg-saffron-brand/85"
-                  : "border-white/30 bg-navy-deep/75"
+                  ? "border-marigold-brand bg-crimson-cut/90"
+                  : "border-white/30 bg-navy-deep/70"
               }`}
             >
               {label}

@@ -1,6 +1,7 @@
 "use client";
 
 import { Component, useEffect, useState, type ReactNode } from "react";
+import * as THREE from "three";
 import { Canvas } from "@react-three/fiber";
 import { QUALITY_PRESETS } from "@/lib/constants";
 import { usePlayerStore } from "@/store/usePlayerStore";
@@ -72,12 +73,14 @@ export function GameCanvas(props: GameCanvasProps) {
     <CanvasErrorBoundary>
       <div className="h-full w-full touch-none select-none">
         <Canvas
-          shadows={preset.shadows}
+          shadows={preset.shadows ? "soft" : false}
           dpr={preset.dpr}
-          camera={{ position: [0, 38, 62], fov: props.isMobile ? 64 : 60, near: 0.4, far: 420 }}
+          camera={{ position: [0, 14, 36], fov: props.isMobile ? 68 : 62, near: 0.1, far: 420 }}
           gl={{
             antialias: preset.antialias,
             powerPreference: "high-performance",
+            toneMapping: THREE.ACESFilmicToneMapping,
+            toneMappingExposure: 1.02,
           }}
         >
           <GameWorld {...props} />
