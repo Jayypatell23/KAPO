@@ -2,7 +2,8 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -66,12 +67,17 @@ const GAME_MODES = [
 ];
 
 export function LandingClient() {
+  const router = useRouter();
   const [modalKind, setModalKind] = useState<RoomModalKind>(null);
   const profile = usePlayerStore((s) => s.profile);
 
+  useEffect(() => {
+    router.prefetch("/play");
+  }, [router]);
+
   const handlePlayNow = () => {
     if (profile.nickname.trim().length >= 2) {
-      window.location.href = "/play?mode=free-flight";
+      router.push("/play?mode=free-flight");
     } else {
       setModalKind("guest");
     }

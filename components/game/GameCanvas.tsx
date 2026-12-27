@@ -75,7 +75,7 @@ export function GameCanvas(props: GameCanvasProps) {
         <Canvas
           shadows={preset.shadows ? "soft" : false}
           dpr={preset.dpr}
-          camera={{ position: [0, 14, 36], fov: props.isMobile ? 68 : 62, near: 0.1, far: 420 }}
+          camera={{ position: [0, 19.3, 34], fov: props.isMobile ? 64 : 56, near: 0.2, far: 420 }}
           gl={{
             antialias: preset.antialias,
             powerPreference: "high-performance",

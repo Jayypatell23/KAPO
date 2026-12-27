@@ -112,7 +112,7 @@ export function AhmedabadCity({ detailLevel = 0.85 }: AhmedabadCityProps) {
       const z = Math.sin(a) * r;
       const w = 7.5 + seeded(j * 43) * 4.5;
       const d = 7.5 + seeded(j * 47) * 4.5;
-      const h = 5.5 + seeded(j * 53) * 4.8;
+      const h = 4.2 + seeded(j * 53) * 3.5;
       items.push({
         id: `inner-${j}`,
         x,

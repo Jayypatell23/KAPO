@@ -176,7 +176,7 @@ export function GameWorld({
         colors: cfg.colors,
         pattern: cfg.pattern,
         anchor: botAnchor,
-        sim: createInitialKiteState(botAnchor, 22 + idx * 3, 18 + idx * 1.5),
+        sim: createInitialKiteState(botAnchor, 20 + idx * 2, 21 + idx * 2),
         phaseOffset: idx * 2.1,
         respawnAt: 0,
       };
@@ -716,9 +716,9 @@ export function GameWorld({
         isMobile={isMobile}
       />
 
-      {/* First-person hands holding orange-rimmed charkhi/firki & red kalava wrist thread */}
+      {/* Keep panoramic sunset rooftop view clean & unobstructed like real Uttarayan photography */}
       <FirkiViewmodel
-        active={!freeCamera}
+        active={false}
         isPullingRef={isPullingRef}
         isReleasingRef={isReleasingRef}
         stringTensionRef={stringTensionRef}

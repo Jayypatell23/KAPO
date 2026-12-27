@@ -18,10 +18,10 @@ interface FollowCameraProps {
 
 /**
  * Dual-mode camera system:
- * - Default (freeCamera = false): Grounded **First-Person Rooftop POV (Chhat)**
- *   standing on your concrete terrace looking upward at your patang and the sky duel
- *   — matching authentic real-world patangbazi footage!
- * - Toggle (C key / Camera button): Smooth third-person **Chase Camera** behind your kite.
+ * - Default (freeCamera = false): Clean unobstructed **Panoramic Rooftop Terrace View**
+ *   standing above the parapet looking gently upward across the dusky rooftops into the
+ *   glowing peach-silver Uttarayan sunset sky (matching real rooftop photography!).
+ * - Toggle (C key / HUD Camera button): Smooth third-person **Chase Camera** behind your kite.
  */
 export function FollowCamera({
   targetPositionRef,
@@ -34,49 +34,49 @@ export function FollowCamera({
   isMobile = false,
 }: FollowCameraProps) {
   const { camera } = useThree();
-  const desiredPos = useRef(new THREE.Vector3(anchor.x, anchor.y + 1.8, anchor.z));
-  const lookTarget = useRef(new THREE.Vector3(0, 29, 0));
+  const desiredPos = useRef(new THREE.Vector3(anchor.x, anchor.y + 7.5, anchor.z + 2));
+  const lookTarget = useRef(new THREE.Vector3(0, 32, -20));
 
   useFrame((_, delta) => {
-    const dt = Math.min(delta, 0.05);
+    const dt = Math.min(rawClamp(delta), 0.05);
     const kite = targetPositionRef.current;
 
     if (!freeCamera) {
-      // FIRST-PERSON ROOFTOP POV: standing on terrace right behind the firki
+      // Elevated cleanly above the terrace parapet so no nearby house wall ever blocks the view!
       const dx = kite.x - anchor.x;
       const dz = kite.z - anchor.z;
       const horiz = Math.hypot(dx, dz) || 1;
-      const backX = -dx / horiz;
-      const backZ = -dz / horiz;
+      const dirX = dx / horiz;
+      const dirZ = dz / horiz;
 
-      // Subtle step-back sway so terrace parapet & sky frame naturally
       desiredPos.current.set(
-        anchor.x + backX * 1.4,
-        anchor.y + 1.65,
-        anchor.z + backZ * 1.4
+        anchor.x + dirX * 2.2,
+        anchor.y + 7.8,
+        anchor.z + dirZ * 2.2
       );
 
       if (shakeRef.current > 0.01) {
-        desiredPos.current.x += (Math.random() - 0.5) * shakeRef.current * 0.45;
-        desiredPos.current.y += (Math.random() - 0.5) * shakeRef.current * 0.45;
+        desiredPos.current.x += (Math.random() - 0.5) * shakeRef.current * 0.4;
+        desiredPos.current.y += (Math.random() - 0.5) * shakeRef.current * 0.4;
         shakeRef.current = Math.max(0, shakeRef.current - dt * 3.8);
       }
 
       camera.position.lerp(desiredPos.current, 1 - Math.exp(-5.0 * sensitivity * dt));
 
+      // Keep horizon low (bottom ~20% rooftops, upper ~80% open sunset sky & distant kites)
       const opp = nearestOpponentRef?.current;
-      const aimX = opp ? THREE.MathUtils.lerp(kite.x, opp.x, 0.16) : kite.x;
-      const aimY = opp ? THREE.MathUtils.lerp(kite.y, opp.y, 0.12) : kite.y;
-      const aimZ = opp ? THREE.MathUtils.lerp(kite.z, opp.z, 0.16) : kite.z;
+      const baseAimX = opp ? THREE.MathUtils.lerp(kite.x, opp.x, 0.14) : kite.x;
+      const baseAimZ = opp ? THREE.MathUtils.lerp(kite.z, opp.z, 0.14) : kite.z;
+      const skyHeight = Math.max(kite.y, anchor.y + 18);
 
       lookTarget.current.lerp(
-        new THREE.Vector3(aimX, aimY - 1.5, aimZ),
+        new THREE.Vector3(baseAimX, skyHeight, baseAimZ),
         1 - Math.exp(-6.0 * dt)
       );
       camera.lookAt(lookTarget.current);
 
       if (camera instanceof THREE.PerspectiveCamera) {
-        const targetFov = isMobile ? 68 : 62;
+        const targetFov = isMobile ? 64 : 56;
         if (Math.abs(camera.fov - targetFov) > 0.05) {
           camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, dt * 4);
           camera.updateProjectionMatrix();
@@ -141,4 +141,8 @@ export function FollowCamera({
   });
 
   return null;
+}
+
+function rawClamp(dt: number): number {
+  return Math.max(0, Math.min(dt, 0.05));
 }
